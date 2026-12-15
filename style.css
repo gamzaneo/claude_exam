@@ -114,3 +114,60 @@ body {
     font-size: 2.2rem;
   }
 }
+
+/* 미니 웹앱 바로가기 */
+.apps {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid #e5e5ea;
+  text-align: left;
+}
+
+.apps__title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #86868b;
+  margin-bottom: 12px;
+}
+
+.apps__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background-color: #0071e3;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 10px;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.app-link:hover {
+  background-color: #0077ed;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 113, 227, 0.3);
+}
+
+.app-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.35);
+}
+
+.app-link__name {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.app-link__desc {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}

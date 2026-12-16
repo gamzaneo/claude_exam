@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>픽셀 아트 에디터</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="editor">
+    <!-- 상단 바: 홈으로 / 실행 취소 / PNG 저장 -->
+    <header class="topbar">
+      <a class="btn btn--ghost" href="../../index.html">홈으로</a>
+      <div class="topbar__actions">
+        <button type="button" class="btn btn--ghost" id="undo" disabled>실행 취소</button>
+        <button type="button" class="btn btn--primary" id="save-png">PNG 저장</button>
+      </div>
+    </header>
+
+    <!-- 제목과 안내 문구 -->
+    <h1>픽셀 아트</h1>
+    <p class="description">16x16 격자에 도트를 찍어 그림을 그려 보세요</p>
+
+    <!-- 도구 모음: 현재 색 견본 + 도구 버튼 -->
+    <section class="tools" aria-label="도구 모음">
+      <div class="current-color">
+        <span id="current-swatch" class="current-color__swatch" aria-hidden="true"></span>
+        <span id="current-code" class="current-color__code">#000000</span>
+      </div>
+      <div class="tool-buttons" role="group" aria-label="도구">
+        <button type="button" class="tool is-active" data-tool="pen" title="펜 (P)">펜</button>
+        <button type="button" class="tool" data-tool="eraser" title="지우개 (E)">지우개</button>
+        <button type="button" class="tool" data-tool="fill" title="채우기 (F)">채우기</button>
+        <button type="button" class="tool tool--danger" id="clear-all" title="전체 지우기">전체 지우기</button>
+      </div>
+    </section>
+
+    <!-- 팔레트: 16색 칸은 JS가 생성, 끝에 색상 선택기 -->
+    <section class="palette" aria-label="색상 팔레트">
+      <div id="swatches" class="swatches" role="group" aria-label="고정 팔레트"></div>
+      <label class="custom-color" id="custom-color-label">
+        <input type="color" id="custom-color" value="#000000" />
+        <span class="custom-color__text">직접 선택</span>
+      </label>
+    </section>
+
+    <!-- 격자: 256칸은 JS가 생성 -->
+    <div id="grid" class="grid" aria-label="16x16 픽셀 격자"></div>
+
+    <!-- 저장 옵션 -->
+    <section class="export" aria-label="저장 옵션">
+      <div class="export__row">
+        <label class="export__label" for="export-scale">저장 크기</label>
+        <select id="export-scale">
+          <option value="1">1x (16px)</option>
+          <option value="8">8x (128px)</option>
+          <option value="16" selected>16x (256px)</option>
+          <option value="32">32x (512px)</option>
+        </select>
+      </div>
+      <p class="export__note">빈 칸은 투명하게 저장됩니다</p>
+    </section>
+
+    <p class="hint">누른 채 드래그하면 연속으로 칠해집니다. P 펜 · E 지우개 · F 채우기 · Ctrl+Z 실행 취소</p>
+
+    <!-- 내보내기 전용 숨은 캔버스 -->
+    <canvas id="export-canvas" hidden></canvas>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

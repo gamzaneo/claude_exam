@@ -343,9 +343,17 @@
     ArrowRight: "right",
   };
 
+  // 텍스트 입력·선택 상자·편집 가능 요소에 포커스가 있으면 방향키를 가로채지 않는다
+  function isTypingTarget(target) {
+    if (!target || !target.tagName) return false;
+    const tag = target.tagName.toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable === true;
+  }
+
   window.addEventListener("keydown", (event) => {
     const direction = KEY_TO_DIRECTION[event.key];
     if (!direction) return;
+    if (isTypingTarget(event.target)) return;
     event.preventDefault(); // 방향키 스크롤 방지
     handleMove(direction);
   });

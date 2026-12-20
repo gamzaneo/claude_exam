@@ -37,6 +37,7 @@
   let lastIndex = -1;
   let strokeChanged = false; // 이번 스트로크에서 변경이 있었는지
   let activePointerId = null;
+  let cursorIndex = 0; // 키보드 조작용 현재 칸
 
   // ----- DOM -----
   const grid = document.getElementById("grid");
@@ -56,16 +57,26 @@
 
   // ----- 초기 DOM 생성 -----
 
-  // 256개 칸을 DocumentFragment로 만들어 격자에 넣는다
+  // 16행 x 16칸을 DocumentFragment로 만들어 격자에 넣는다
+  // 행 래퍼(role="row")는 보조기기용 구조이며 display: contents라 배치에는 영향이 없다
   function buildGrid() {
     const fragment = document.createDocumentFragment();
     cells = [];
-    for (let i = 0; i < CELL_COUNT; i++) {
-      const cell = document.createElement("div");
-      cell.className = "cell";
-      cell.dataset.index = String(i);
-      fragment.appendChild(cell);
-      cells.push(cell);
+    for (let row = 0; row < GRID_SIZE; row++) {
+      const rowEl = document.createElement("div");
+      rowEl.className = "grid__row";
+      rowEl.setAttribute("role", "row");
+      for (let col = 0; col < GRID_SIZE; col++) {
+        const i = row * GRID_SIZE + col;
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.id = "cell-" + i;
+        cell.dataset.index = String(i);
+        cell.setAttribute("role", "gridcell");
+        rowEl.appendChild(cell);
+        cells.push(cell);
+      }
+      fragment.appendChild(rowEl);
     }
     grid.appendChild(fragment);
   }
@@ -101,6 +112,23 @@
       cell.style.backgroundColor = "";
       cell.classList.remove("is-filled");
     }
+    const row = Math.floor(index / GRID_SIZE) + 1;
+    const col = (index % GRID_SIZE) + 1;
+    cell.setAttribute("aria-label", row + "행 " + col + "열, " + (color ? color : "비어 있음"));
+  }
+
+  // 키보드 커서 위치를 화면과 보조기기에 반영한다
+  function renderCursor() {
+    cells.forEach(function (cell, index) {
+      cell.classList.toggle("is-cursor", index === cursorIndex);
+    });
+    grid.setAttribute("aria-activedescendant", "cell-" + cursorIndex);
+  }
+
+  function setCursor(index) {
+    if (index < 0 || index >= CELL_COUNT || index === cursorIndex) return;
+    cursorIndex = index;
+    renderCursor();
   }
 
   // 256칸 전부 다시 칠한다 (채우기·전체 지우기·undo 뒤)
@@ -113,7 +141,9 @@
   // 도구·색 선택 상태와 실행 취소 버튼을 갱신한다
   function renderToolbar() {
     toolButtons.forEach(function (button) {
-      button.classList.toggle("is-active", button.dataset.tool === currentTool);
+      const active = button.dataset.tool === currentTool;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
     let matchedPalette = false;
@@ -274,6 +304,19 @@
     return false;
   }
 
+  // 현재 도구를 칸 하나에 한 번 적용하고 undo·저장까지 마무리한다 (채우기 클릭, 키보드 Enter/Space)
+  function applyOnce(index) {
+    pushUndo();
+    const changed = currentTool === "fill" ? floodFill(index, currentColor) : applyTool(index);
+    if (changed) {
+      trimUndo();
+      save();
+    } else {
+      discardLastUndo();
+    }
+    renderToolbar();
+  }
+
   // 빠르게 드래그할 때 건너뛴 칸이 생기지 않도록 직전 칸과 현재 칸 사이를 채운다
   function applyToolAlong(fromIndex, toIndex) {
     let changed = false;
@@ -298,17 +341,11 @@
     const index = indexFromEvent(event);
     if (index < 0) return;
     event.preventDefault();
+    setCursor(index); // 키보드 조작이 이어질 때 여기서 시작하도록
 
     // 채우기는 클릭 한 번만 반응한다
     if (currentTool === "fill") {
-      pushUndo();
-      if (floodFill(index, currentColor)) {
-        trimUndo();
-        save();
-      } else {
-        discardLastUndo();
-      }
-      renderToolbar();
+      applyOnce(index);
       return;
     }
 
@@ -445,6 +482,44 @@
     }
   }
 
+  // 격자에 포커스가 있을 때: 방향키로 칸 이동, Home/End로 행 처음/끝, Enter/Space로 현재 도구 적용
+  function onGridKeyDown(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const row = Math.floor(cursorIndex / GRID_SIZE);
+    const col = cursorIndex % GRID_SIZE;
+    let next = cursorIndex;
+
+    switch (event.key) {
+      case "ArrowUp":
+        if (row > 0) next = cursorIndex - GRID_SIZE;
+        break;
+      case "ArrowDown":
+        if (row < GRID_SIZE - 1) next = cursorIndex + GRID_SIZE;
+        break;
+      case "ArrowLeft":
+        if (col > 0) next = cursorIndex - 1;
+        break;
+      case "ArrowRight":
+        if (col < GRID_SIZE - 1) next = cursorIndex + 1;
+        break;
+      case "Home":
+        next = row * GRID_SIZE;
+        break;
+      case "End":
+        next = row * GRID_SIZE + GRID_SIZE - 1;
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        applyOnce(cursorIndex);
+        return;
+      default:
+        return;
+    }
+    event.preventDefault(); // 방향키·Space로 페이지가 스크롤되지 않게
+    setCursor(next);
+  }
+
   // ----- 이벤트 연결 -----
 
   function bindEvents() {
@@ -456,6 +531,7 @@
     grid.addEventListener("contextmenu", function (event) {
       event.preventDefault();
     });
+    grid.addEventListener("keydown", onGridKeyDown);
 
     toolButtons.forEach(function (button) {
       button.addEventListener("click", function () {
@@ -489,6 +565,7 @@
     buildPalette();
     load();
     renderAll();
+    renderCursor();
     renderToolbar();
     bindEvents();
   }

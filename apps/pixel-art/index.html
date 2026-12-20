@@ -28,9 +28,9 @@
         <span id="current-code" class="current-color__code">#000000</span>
       </div>
       <div class="tool-buttons" role="group" aria-label="도구">
-        <button type="button" class="tool is-active" data-tool="pen" title="펜 (P)">펜</button>
-        <button type="button" class="tool" data-tool="eraser" title="지우개 (E)">지우개</button>
-        <button type="button" class="tool" data-tool="fill" title="채우기 (F)">채우기</button>
+        <button type="button" class="tool is-active" data-tool="pen" aria-pressed="true" title="펜 (P)">펜</button>
+        <button type="button" class="tool" data-tool="eraser" aria-pressed="false" title="지우개 (E)">지우개</button>
+        <button type="button" class="tool" data-tool="fill" aria-pressed="false" title="채우기 (F)">채우기</button>
         <button type="button" class="tool tool--danger" id="clear-all" title="전체 지우기">전체 지우기</button>
       </div>
     </section>
@@ -44,8 +44,8 @@
       </label>
     </section>
 
-    <!-- 격자: 256칸은 JS가 생성 -->
-    <div id="grid" class="grid" aria-label="16x16 픽셀 격자"></div>
+    <!-- 격자: 16행 x 16칸은 JS가 생성. 키보드로도 조작할 수 있게 포커스를 받는다 -->
+    <div id="grid" class="grid" role="grid" tabindex="0" aria-label="16x16 픽셀 격자"></div>
 
     <!-- 저장 옵션 -->
     <section class="export" aria-label="저장 옵션">
@@ -62,6 +62,7 @@
     </section>
 
     <p class="hint">누른 채 드래그하면 연속으로 칠해집니다. P 펜 · E 지우개 · F 채우기 · Ctrl+Z 실행 취소</p>
+    <p class="hint">키보드: 격자를 선택한 뒤 방향키로 칸을 옮기고 Enter 또는 Space로 현재 도구를 적용합니다</p>
 
     <!-- 내보내기 전용 숨은 캔버스 -->
     <canvas id="export-canvas" hidden></canvas>

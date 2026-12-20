@@ -303,6 +303,22 @@ h1 {
   cursor: crosshair;
 }
 
+/* 행 래퍼는 보조기기용 구조(role="row")만 제공하고 배치에는 관여하지 않는다 */
+.grid__row {
+  display: contents;
+}
+
+/* 키보드 포커스: 격자 테두리와 현재 칸을 강조한다 */
+.grid:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.3);
+}
+
+.grid:focus-visible .cell.is-cursor {
+  outline: 2px solid #0071e3;
+  outline-offset: -2px;
+}
+
 /* 빈 칸 = 투명을 뜻하는 체커보드 (8px 패턴) */
 .cell {
   min-width: 0;
